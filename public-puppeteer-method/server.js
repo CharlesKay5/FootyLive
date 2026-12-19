@@ -16,7 +16,7 @@ const { v4: uuidv4 } = require('uuid');
 const mongoose = require('mongoose');
 
 mongoose.connect('mongodb://localhost:27017/scoringTimeline');
-// mongoose.connect('mongodb+srv://charleskay5:aJ9o4v7pDkiGp7sW@scoringtimelinecluster.fgr38ho.mongodb.net/?retryWrites=true&w=majority&appName=ScoringTimelineCluster');
+// mongoose.connect(process.env.MONGODB_URI);
 
 const db = mongoose.connection;
 db.on('error', console.error.bind(console, 'connection error:'));

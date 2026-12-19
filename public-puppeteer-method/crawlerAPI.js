@@ -12,7 +12,7 @@ async function supercoachCrawl() {
         headers: {
             "accept": "application/json",
             "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
-            "authorization": "Bearer 7b991d44a5c09b7f12948123ea198da1896afcca",
+            "authorization": `Bearer ${process.env.SUPERCOACH_TOKEN}`,
             "priority": "u=1, i",
             "sec-ch-ua": "\"Google Chrome\";v=\"125\", \"Chromium\";v=\"125\", \"Not.A/Brand\";v=\"24\"",
             "sec-ch-ua-mobile": "?0",

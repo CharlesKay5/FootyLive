@@ -2,7 +2,7 @@ const { PlayerStat, Round } = require('./models.js');
 const fs = require('fs');
 const mongoose = require('mongoose');
 
-mongoose.connect('mongodb+srv://charleskay5:aJ9o4v7pDkiGp7sW@scoringtimelinecluster.fgr38ho.mongodb.net/scoringTimeline?retryWrites=true&w=majority&appName=ScoringTimelineCluster', {
+mongoose.connect(process.env.MONGODB_URI, {
   // Adjust timeout settings
   connectTimeoutMS: 30000, // 30 seconds
   socketTimeoutMS: 60000, // 60 seconds
