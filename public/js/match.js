@@ -33,7 +33,7 @@
             sortBy: 'supercoach',
             periods: { count: 2, prefix: 'H' },
             hot: { minAvg: 30, minColdAvg: 35 },
-            note: 'SC* is an estimate of SuperCoach points from nrl.com stats. nrl.com doesn\'t say which runs went 8m+ or which offloads were effective, and doesn\'t publish try contributions, so the real score can differ by a few points. NF is the official NRL Fantasy score.',
+            note: 'SC* is an estimate of SuperCoach points from nrl.com stats. nrl.com doesn\'t say which runs went 8m+ or which offloads were effective, and doesn\'t publish try contributions, so the real score can differ by a few points.',
             columns: [
                 { label: 'T', stat: 'tries', title: 'Tries' },
                 { label: 'TA', stat: 'tryAssists', cls: 'hide-on-mobile', title: 'Try assists' },
@@ -45,7 +45,6 @@
                 { label: 'Off', stat: 'offloads', cls: 'hide-on-mobile', title: 'Offloads' },
                 { label: 'Min', stat: 'minutes', diffs: [], title: 'Minutes played' },
                 { label: 'AVG', value: avgText, diffs: [], title: 'NRL Fantasy season average' },
-                { label: 'NF', stat: 'fantasy', title: 'NRL Fantasy points (official)' },
                 { label: 'SC*', stat: 'supercoach', title: 'SuperCoach points (estimate)' },
             ],
         },
