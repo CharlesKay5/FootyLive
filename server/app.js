@@ -27,13 +27,13 @@ function rateLimit({ windowMs, max }) {
     };
 }
 
-// Fonts/icons: Google Fonts + Font Awesome. Images: AFL and NRL CDNs (photos, NRL logos).
+// Fonts/icons: Google Fonts + Font Awesome. Images: AFL CDN (player photos).
 const CONTENT_SECURITY_POLICY = [
     "default-src 'self'",
     "script-src 'self' https://kit.fontawesome.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://ka-f.fontawesome.com",
     "font-src 'self' https://fonts.gstatic.com https://ka-f.fontawesome.com",
-    "img-src 'self' data: https://s.afl.com.au https://www.nrl.com",
+    "img-src 'self' data: https://s.afl.com.au",
     "connect-src 'self' https://ka-f.fontawesome.com",
     "object-src 'none'",
     "base-uri 'self'",

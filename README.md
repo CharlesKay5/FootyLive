@@ -1,9 +1,6 @@
 # FootyLive
 
-Live fantasy scores for every AFL and NRL game, with a clean, modern UI:
-
-- **AFL:** live AFL Fantasy points.
-- **NRL:** live NRL Fantasy points and an estimated SuperCoach score.
+Live AFL Fantasy scores for every AFL game, with a clean, modern UI.
 
 - **Live stats** for every player: goals, kicks, handballs, marks, tackles, time on ground and fantasy points, updated every 30 seconds.
 - **Highlights** as stats change, plus fire/ice icons for players running hot or cold against their average.
@@ -12,8 +9,6 @@ Live fantasy scores for every AFL and NRL game, with a clean, modern UI:
 - **Live chat** for each game.
 
 ## Where the data comes from
-
-### AFL
 
 FootyLive reads the AFL's own data feeds, the same ones afl.com.au and the AFL app use:
 
@@ -27,23 +22,11 @@ Fantasy points are **calculated from the raw stats** using the AFL Fantasy scori
 
 Not available from any open feed: breakevens, and live sub/bench/injury flags.
 
-### NRL
+### Notes
 
-| Data | Source |
-| --- | --- |
-| Draw, results | `nrl.com/draw/data` |
-| Live scores, clock, player stats, NRL Fantasy points | nrl.com match centre (`<match url>/data`) |
-| Prices, averages, positions | `fantasy.nrl.com/data/nrl/players.json` |
+These feeds are public but undocumented, so they could change without notice. Everything that knows the feeds' URLs and field names lives in `server/sports/afl/`, so a change upstream only needs fixing there. The server is built around sport adapters (`server/core/` is sport-neutral), so another competition can be added as a new folder under `server/sports/`.
 
-- **NRL Fantasy (NF)** is the official figure nrl.com publishes, so it's exact.
-- **SuperCoach (SC\*)** is an **estimate** calculated from the same stats (`server/sports/nrl/supercoach.js`). Since 2026 SuperCoach uses the NRL's own stats, so the counting stats match, but nrl.com doesn't split hit-ups into 8m+ (2 pts) and under 8m (1 pt), or offloads into effective (4) and ineffective (2), and doesn't publish try contributions, held-ups or kick-regather breaks. The 8m+ share is estimated from average run length and all offloads count as effective. The point values are in one table at the top of that file. They haven't been checked against official SuperCoach scores yet.
-- AFL SuperCoach isn't offered: its scores come from a private Champion Data formula that weights stats by game situation, so they can't be calculated from open data.
-
-### Both
-
-These feeds are public but undocumented, so they could change without notice. Everything that knows a feed's URLs and field names lives in that sport's folder under `server/sports/`, so a change upstream only needs fixing there.
-
-Nothing is tied to a particular year. Each sport's season list comes from its own feed, and the newest season is shown once its first game is within 30 days, so 2027 and later are picked up as soon as the fixture is published.
+Nothing is tied to a particular year. The season list comes from the AFL's own feed, and the newest season is shown once its first game is within 30 days, so 2027 and later are picked up as soon as the fixture is published.
 
 ## Running it
 
@@ -58,7 +41,7 @@ npm test
 
 All configuration is optional; see [`.env.example`](.env.example). Useful settings:
 
-- `AFL_SEASON=2027` / `NRL_SEASON=2027` force a season instead of picking one automatically.
+- `AFL_SEASON=2027` forces a season instead of picking one automatically.
 - `DATABASE_URL=postgres://…` stores data in Postgres instead of local JSON files (see below).
 
 ## Deploying
@@ -75,12 +58,11 @@ Two things matter on free hosting:
 ```
 server/
   index.js            startup, pollers, WebSocket notifications
-  app.js              HTTP routes (/afl, /nrl, /api/<sport>/...)
+  app.js              HTTP routes (/afl, /api/<sport>/...)
   config.js           environment settings
   core/               sport-neutral season/round choice, match caching, polling, timeline
   sports/afl/         AFL API adapter, normalising, AFL Fantasy scoring, teams
-  sports/nrl/         nrl.com adapter, normalising, SuperCoach estimate
-  sources/            HTTP client, fantasy player directory (AFL + NRL Fantasy)
+  sources/            HTTP client, fantasy player directory
   store/              JSON-file and Postgres key/value stores
   chat/               chat identities, messages, profanity filter
 public/               static pages, scripts, styles, team logos

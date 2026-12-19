@@ -29,25 +29,6 @@
                 { label: 'AF', stat: 'fantasy', title: 'AFL Fantasy points' },
             ],
         },
-        nrl: {
-            sortBy: 'supercoach',
-            periods: { count: 2, prefix: 'H' },
-            hot: { minAvg: 30, minColdAvg: 35 },
-            note: 'SC* is an estimate of SuperCoach points from nrl.com stats. nrl.com doesn\'t say which runs went 8m+ or which offloads were effective, and doesn\'t publish try contributions, so the real score can differ by a few points.',
-            columns: [
-                { label: 'T', stat: 'tries', title: 'Tries' },
-                { label: 'TA', stat: 'tryAssists', cls: 'hide-on-mobile', title: 'Try assists' },
-                { label: 'LB', stat: 'lineBreaks', cls: 'hide-on-mobile', title: 'Line breaks' },
-                { label: 'TB', stat: 'tackleBreaks', cls: 'hide-on-mobile', title: 'Tackle breaks' },
-                { label: 'Runs', value: p => `${p.runs} (${p.runMetres}m)`, diffs: [['runs', '']], cls: 'hide-on-mobile', title: 'Runs (metres)' },
-                { label: 'Tkl', stat: 'tackles', title: 'Tackles' },
-                { label: 'MT', stat: 'missedTackles', cls: 'hide-on-mobile', title: 'Missed tackles' },
-                { label: 'Off', stat: 'offloads', cls: 'hide-on-mobile', title: 'Offloads' },
-                { label: 'Min', stat: 'minutes', diffs: [], title: 'Minutes played' },
-                { label: 'AVG', value: avgText, diffs: [], title: 'NRL Fantasy season average' },
-                { label: 'SC*', stat: 'supercoach', title: 'SuperCoach points (estimate)' },
-            ],
-        },
     };
     const config = SPORTS[sportId] || SPORTS.afl;
 
@@ -180,9 +161,8 @@
         setLogo($('awayTeamIcon'), game.team1logo, game.team1);
         $('homeTeamScore').textContent = game.team0score;
         $('awayTeamScore').textContent = game.team1score;
-        // AFL shows goals.behinds under the score; NRL scores have no breakdown.
-        $('homeTeamSecondaryScore').textContent = sportId === 'afl' ? (home?.teamScore || '') : '';
-        $('awayTeamSecondaryScore').textContent = sportId === 'afl' ? (away?.teamScore || '') : '';
+        $('homeTeamSecondaryScore').textContent = home?.teamScore || '';
+        $('awayTeamSecondaryScore').textContent = away?.teamScore || '';
         $('currentPeriod').textContent = started ? game.time : formatKickoff(game.date);
         $('margin').textContent = marginText(game.team0, game.team1, game.team0score, game.team1score, started, game.finished);
         const pct = game.finished ? 100 : (home?.gamePercentage ?? 0);

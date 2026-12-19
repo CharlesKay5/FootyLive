@@ -12,7 +12,6 @@ const { createSeasonService } = require('./core/seasonService');
 const { createMatchService } = require('./core/matchService');
 const { createChatService } = require('./chat/chatService');
 const { createAflSport } = require('./sports/afl');
-const { createNrlSport } = require('./sports/nrl');
 
 /**
  * Run `fn` now and then every `ms`, never overlapping itself. If it fails while
@@ -52,7 +51,6 @@ async function main() {
 
     const sportAdapters = [
         createAflSport({ fantasyTtlMs: config.fantasyTtlMs }),
-        createNrlSport({ fantasyTtlMs: config.fantasyTtlMs }),
     ];
     const sports = new Map();
     for (const sport of sportAdapters) {

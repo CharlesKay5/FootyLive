@@ -23,7 +23,6 @@ function loadConfig() {
         // Force a season (e.g. 2027). Leave unset to pick it automatically.
         seasonYears: {
             afl: intEnv('AFL_SEASON', null, { min: 2012 }),
-            nrl: intEnv('NRL_SEASON', null, { min: 1998 }),
         },
         // Show next season's fixture this many days before its first match.
         preseasonLeadDays: intEnv('PRESEASON_LEAD_DAYS', 30, { min: 0 }),

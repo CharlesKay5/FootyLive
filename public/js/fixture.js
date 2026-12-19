@@ -4,9 +4,13 @@
     const { el, getJson, connectLive, marginText } = window.FootyLive;
 
     const sport = location.pathname.split('/').filter(Boolean)[0] || 'afl';
-    document.querySelectorAll('#sport-switch a').forEach(a => {
-        if (a.dataset.sport === sport) a.classList.add('active');
-    });
+    // Competition switch, shown only when the server offers more than one sport.
+    getJson('/api/sports').then(sports => {
+        if (sports.length < 2) return;
+        const nav = document.getElementById('sport-switch');
+        nav.replaceChildren(...sports.map(s => el('a', { href: `/${s.id}`, class: s.id === sport ? 'active' : '', text: s.name })));
+        nav.hidden = false;
+    }).catch(() => {});
 
     const roundList = document.getElementById('round-list');
     const header = document.getElementById('fixtureHeader');

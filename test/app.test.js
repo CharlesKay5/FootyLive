@@ -12,12 +12,10 @@ const { createMatchService } = require('../server/core/matchService');
 const { createChatService } = require('../server/chat/chatService');
 const { createJsonStore } = require('../server/store/jsonStore');
 const { createAflSport } = require('../server/sports/afl');
-const { createNrlSport } = require('../server/sports/nrl');
-const { realMatch, realNrlMatch, MATCH_ID, NRL_MATCH_ID, silentLogger, fixture } = require('./helpers');
+const { realMatch, MATCH_ID, silentLogger, fixture } = require('./helpers');
 
 async function startServer(options = {}) {
     const real = realMatch();
-    const nrl = realNrlMatch();
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'footylive-app-'));
 
     const aflApi = {
@@ -27,20 +25,9 @@ async function startServer(options = {}) {
         async getMatchItem() { this.calls++; return real.matchItem; },
         async getPlayerStats() { return real.playerStats; },
     };
-    const nrlApi = {
-        async listSeasons() { return [{ id: 2026, year: 2026, name: '2026 Telstra Premiership' }]; },
-        async listSeasonFixtures() {
-            return nrl.draw.fixtures.map(fixtureRaw => ({ round: { number: 27, name: 'Round 27' }, fixture: fixtureRaw }));
-        },
-        async getMatch(url) {
-            assert.equal(url, nrl.fixture.raw.matchCentreUrl);
-            return nrl.match;
-        },
-    };
 
     const adapters = [
         createAflSport({ api: aflApi, fantasy: { get: async () => real.fantasyPlayers } }),
-        createNrlSport({ api: nrlApi, fantasy: { get: async () => nrl.fantasyPlayers } }),
     ];
     const config = { preseasonLeadDays: 30, roundSwitchDays: 4, seasonYear: null };
     const sports = new Map();
@@ -70,9 +57,8 @@ test('pages and static files are served, server code is not', async t => {
     assert.equal(home.status, 302);
     assert.equal(home.headers.get('location'), '/afl');
     assert.equal((await s.get('/afl')).status, 200);
-    assert.equal((await s.get('/nrl')).status, 200);
+    assert.equal((await s.get('/nrl')).status, 404);
     assert.equal((await s.get(`/afl/match/${MATCH_ID}`)).status, 200);
-    assert.equal((await s.get(`/nrl/match/${NRL_MATCH_ID}`)).status, 200);
     assert.equal((await s.get('/afl/match/not-a-match')).status, 302);
     assert.equal((await s.get('/cricket')).status, 404);
     // Links from the original site still work.
@@ -87,7 +73,7 @@ test('pages and static files are served, server code is not', async t => {
 test('AFL season, round and match endpoints', async t => {
     const s = await startServer();
     t.after(() => s.close());
-    assert.deepEqual(await (await s.get('/api/sports')).json(), [{ id: 'afl', name: 'AFL' }, { id: 'nrl', name: 'NRL' }]);
+    assert.deepEqual(await (await s.get('/api/sports')).json(), [{ id: 'afl', name: 'AFL' }]);
 
     const season = await (await s.get('/api/afl/season')).json();
     assert.equal(season.season.year, 2026);
@@ -110,31 +96,11 @@ test('AFL season, round and match endpoints', async t => {
 
     assert.equal((await s.get('/api/afl/matches/..%2F..%2Fpackage')).status, 400);
     assert.equal((await s.get('/api/afl/matches/CD_M99999')).status, 404);
-    // An NRL id is not a valid AFL id.
-    assert.equal((await s.get(`/api/afl/matches/${NRL_MATCH_ID}`)).status, 400);
+    assert.equal((await s.get('/api/afl/matches/2026-r27-bulldogs-v-broncos')).status, 400);
     assert.equal((await s.get('/api/cricket/season')).status, 404);
     assert.deepEqual(await (await s.get(`/api/afl/matches/${MATCH_ID}/timeline/A.Anderson-41`)).json(), []);
 });
 
-test('NRL season, round and match endpoints', async t => {
-    const s = await startServer();
-    t.after(() => s.close());
-    const season = await (await s.get('/api/nrl/season')).json();
-    assert.equal(season.sport.name, 'NRL');
-    assert.equal(season.currentRound, 27);
-
-    const round = await (await s.get('/api/nrl/rounds/27')).json();
-    const game = round.games.find(g => g.link === NRL_MATCH_ID);
-    assert.equal(game.team0, 'Bulldogs');
-    assert.equal(game.team1score, 34);
-    assert.match(game.team0logo, /^https:\/\/www\.nrl\.com\/\.theme\/bulldogs\/badge\.svg/);
-
-    const match = await (await s.get(`/api/nrl/matches/${NRL_MATCH_ID}`)).json();
-    assert.equal(match.game.time, 'Full Time');
-    // 38 named, minus 5 reserves who never took the field.
-    assert.equal(match.players.length, 33);
-    assert.ok(match.players.every(p => Number.isInteger(p.supercoach) && Number.isFinite(p.fantasy)));
-});
 
 test('API answers 503 until the fixture has loaded, but chat still works', async t => {
     const s = await startServer({ loadSeason: false });
@@ -143,7 +109,7 @@ test('API answers 503 until the fixture has loaded, but chat still works', async
     assert.equal((await s.post('/api/chat/identity', {})).status, 200);
 });
 
-test('chat flow over HTTP, with separate rooms per sport', async t => {
+test('chat flow over HTTP', async t => {
     const s = await startServer();
     t.after(() => s.close());
     const { token, username } = await (await s.post('/api/chat/identity', {})).json();
@@ -153,9 +119,6 @@ test('chat flow over HTTP, with separate rooms per sport', async t => {
     assert.equal(messages[0].user, username);
     assert.equal(messages[0].text, '<b>hi</b>', 'stored as text; the client renders it with textContent');
     assert.deepEqual(s.notifications.at(-1), { type: 'chat', sport: 'afl', link: MATCH_ID });
-
-    assert.equal((await s.post(`/api/nrl/chat/${NRL_MATCH_ID}`, { token, text: 'up the dogs' })).status, 201);
-    assert.equal((await (await s.get(`/api/nrl/chat/${NRL_MATCH_ID}`)).json()).length, 1);
 
     assert.equal((await s.post(`/api/afl/chat/${MATCH_ID}`, { token: 'forged', text: 'x' })).status, 401);
     assert.equal((await s.post('/api/afl/chat/bad-link', { token, text: 'x' })).status, 400);
@@ -176,10 +139,10 @@ test('security headers, health check, unknown chat rooms and identity rate limit
     const s = await startServer();
     t.after(() => s.close());
     const page = await s.get('/afl');
-    assert.match(page.headers.get('content-security-policy'), /img-src 'self' data: https:\/\/s\.afl\.com\.au https:\/\/www\.nrl\.com/);
+    assert.match(page.headers.get('content-security-policy'), /img-src 'self' data: https:\/\/s\.afl\.com\.au;/);
     assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(page.headers.get('x-powered-by'), null);
-    assert.deepEqual(await (await s.get('/healthz')).json(), { ok: true, seasonsLoaded: { afl: true, nrl: true }, ready: true });
+    assert.deepEqual(await (await s.get('/healthz')).json(), { ok: true, seasonsLoaded: { afl: true }, ready: true });
 
     const { token } = await (await s.post('/api/chat/identity', {})).json();
     assert.equal((await s.post('/api/afl/chat/CD_M99999', { token, text: 'hi' })).status, 404);

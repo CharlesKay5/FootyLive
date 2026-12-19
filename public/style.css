@@ -1262,3 +1262,4 @@ sup.statDiff.down { color: #b13b3b; }
 #sport-switch a { padding: 6px 16px; color: var(--text-color); text-decoration: none; font-weight: 600; }
 #sport-switch a.active { background-color: blue; color: white; }
 #scoreNote { text-align: center; font-size: 13px; opacity: 0.75; margin: 10px auto; max-width: 900px; }
+#sport-switch[hidden] { display: none; }

@@ -2,7 +2,7 @@
 
 /**
  * Player prices, averages and positions from an official fantasy game's public player
- * list. AFL Fantasy and NRL Fantasy run on the same platform and publish the same format.
+ * list (AFL Fantasy's players.json).
  * Refreshed periodically; on failure the last good copy keeps being served.
  */
 
