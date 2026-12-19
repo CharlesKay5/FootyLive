@@ -1263,3 +1263,22 @@ sup.statDiff.down { color: #b13b3b; }
 #sport-switch a.active { background-color: blue; color: white; }
 #scoreNote { text-align: center; font-size: 13px; opacity: 0.75; margin: 10px auto; max-width: 900px; }
 #sport-switch[hidden] { display: none; }
+
+/* ---- Mobile fixes ------------------------------------------------------------------- */
+@media only screen and (max-width: 950px) {
+    /* A floating button covered table data and the chat buttons; pin it top-right instead. */
+    #darkModeToggle { position: absolute; top: 10px; bottom: auto; right: 10px; }
+    /* Leave room for the back arrow and the toggle above the scoreboard. */
+    .scoreboard { padding-top: 50px; }
+    .scoreboard #margin { font-size: 12px; line-height: 1.2; }
+    .message-container { height: auto; padding-bottom: 30px; }
+    #chatFeed { height: 40vh; min-height: 200px; }
+}
+#timelineEmpty { text-align: center; font-size: 13px; opacity: 0.75; margin: 0 0 10px; }
+#chatFeed:empty::before { content: 'No messages yet. Say something!'; opacity: 0.5; font-style: italic; }
+/* Let the last rounds scroll clear of the dark-mode button. */
+#round-list { padding-right: 64px; }
+@media only screen and (max-width: 950px) {
+    /* The old rule made the list "display: contents", which drops its padding. */
+    #round-list { display: flex; justify-content: flex-start; }
+}

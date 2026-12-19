@@ -311,9 +311,7 @@
                 text: `${e.time}: ${e.fantasy > 0 ? '+' : ''}${e.fantasy} (${e.difference}${e.stat})`,
             })));
         }
-        if (events.length === 0) {
-            $('Q1').replaceChildren(el('p', { text: 'Timeline is recorded while a game is live.' }));
-        }
+        $('timelineEmpty').hidden = events.length > 0;
     }
 
     // ---- Chat -------------------------------------------------------------------------
