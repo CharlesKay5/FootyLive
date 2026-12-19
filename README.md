@@ -46,7 +46,7 @@ All configuration is optional; see [`.env.example`](.env.example). Useful settin
 
 ## Deploying
 
-There's a `Dockerfile`, or use any Node host with `npm start`. Set `TRUST_PROXY=1` behind a proxy (Render, Fly, nginx).
+The site is set up for [Render](https://render.com) via `render.yaml`: in the Render dashboard choose **New → Blueprint**, pick this repo, and enter `DATABASE_URL` when asked. There's also a `Dockerfile`, or use any Node host with `npm start`. Set `TRUST_PROXY=1` behind a proxy (Render, Fly, nginx).
 
 Two things matter on free hosting:
 
