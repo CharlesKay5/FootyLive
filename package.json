@@ -1,0 +1,26 @@
+{
+  "name": "footylive",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Live AFL Fantasy scores, built on the AFL's own data feeds.",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "compression": "^1.8.2",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

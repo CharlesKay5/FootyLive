@@ -1,0 +1,40 @@
+'use strict';
+
+// "cracker" removed: it is everyday footy slang ("kicked a cracker").
+const profanityList = [
+    "nigga",
+    "nigger",
+    "kike",
+    "kyke",
+    "boong",
+    "brownie",
+    "ching chong",
+    "chink",
+    "gook",
+    "coon",
+    "koon",
+    "curry muncher",
+    "curry-muncher",
+    "golliwog",
+    "wog",
+    "gypsy",
+    "half-caste",
+    "half-cast",
+    "half caste",
+    "half cast",
+    "mudblood",
+    "monkey",
+    "chimp",
+    "cholo",
+    "cotton picker",
+    "white trash",
+    "jew",
+    "wigger",
+    "whigger",
+    "whigga",
+    "faggot",
+    "fag",
+    "dike",
+];
+
+module.exports = profanityList;

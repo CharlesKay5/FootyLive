@@ -1,0 +1,80 @@
+{
+ "id": 8104,
+ "providerId": "CD_M20260140801",
+ "compSeason": {
+  "id": 85,
+  "providerId": "CD_S2026014",
+  "name": "2026 Toyota AFL Premiership",
+  "shortName": "Premiership",
+  "currentRoundNumber": 29
+ },
+ "round": {
+  "id": 1351,
+  "providerId": "CD_R202601408",
+  "abbreviation": "Rd 8",
+  "name": "Round 8",
+  "roundNumber": 8,
+  "byes": []
+ },
+ "home": {
+  "team": {
+   "id": 3,
+   "providerId": "CD_T40",
+   "name": "Collingwood",
+   "abbreviation": "COLL",
+   "nickname": "Magpies",
+   "club": {
+    "id": 12,
+    "providerId": "CD_O6",
+    "name": "Collingwood",
+    "abbreviation": "Magpies",
+    "nickname": "Magpies"
+   },
+   "teamType": "MEN"
+  },
+  "score": {
+   "goals": 15,
+   "behinds": 3,
+   "totalScore": 93,
+   "superGoals": 0
+  }
+ },
+ "away": {
+  "team": {
+   "id": 9,
+   "providerId": "CD_T80",
+   "name": "Hawthorn",
+   "abbreviation": "HAW",
+   "nickname": "Hawks",
+   "club": {
+    "id": 16,
+    "providerId": "CD_O17",
+    "name": "Hawthorn",
+    "abbreviation": "Hawks",
+    "nickname": "Hawks"
+   },
+   "teamType": "MEN"
+  },
+  "score": {
+   "goals": 13,
+   "behinds": 15,
+   "totalScore": 93,
+   "superGoals": 0
+  }
+ },
+ "venue": {
+  "id": 13,
+  "providerId": "CD_V40",
+  "name": "MCG",
+  "abbreviation": "MCG",
+  "location": "Melbourne",
+  "state": "VIC",
+  "timezone": "Australia/Melbourne",
+  "landOwner": "Wurundjeri"
+ },
+ "utcStartTime": "2026-04-30T09:30:00.000+0000",
+ "status": "CONCLUDED",
+ "metadata": {
+  "ticket_link": "https://hotshow5.ticketek.com.au/shows/show.aspx?sh=COLLI0826"
+ }
+}

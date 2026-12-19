@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/icons/foop.png">
+    <title>FootyLive</title>
+    <script src="/js/common.js"></script>
+</head>
+
+<body>
+    <h1 id="loadingHeader">Loading…</h1>
+    <button id="darkModeToggle" aria-label="Toggle dark mode"><i class="fa-solid fa-star-half-stroke"></i></button>
+    <div class="scoreboard">
+        <div class="team homeTeamContainer">
+            <img id="homeTeamIcon" src="" alt="">
+            <div class="teamInfo">
+                <h2 id="homeTeamScore"></h2>
+                <p id="homeTeamSecondaryScore"></p>
+            </div>
+        </div>
+        <div class="gameInfo">
+            <h2 id="currentPeriod"></h2>
+            <p id="margin"></p>
+            <p id="gamePercentage"></p>
+        </div>
+        <div class="team awayTeamContainer">
+            <div class="teamInfo">
+                <h2 id="awayTeamScore"></h2>
+                <p id="awayTeamSecondaryScore"></p>
+            </div>
+            <img id="awayTeamIcon" src="" alt="">
+        </div>
+    </div>
+
+    <div class="container" style="visibility: hidden">
+        <div class="table-container">
+            <div class="teamAndTime">
+                <h3 id="homeTeam"></h3>
+            </div>
+            <table id="team0">
+                <thead>
+                    <tr>
+                        <th><i class="fa-solid fa-circle tableFocus" data-target="awayTeam" title="Jump to other team"></i></th>
+                        <th></th>
+                        <th class="playerNameHeader">Name</th>
+                        <th class="hide-on-mobile">G.B</th>
+                        <th>K</th>
+                        <th>H</th>
+                        <th>M</th>
+                        <th>T</th>
+                        <th>TOG</th>
+                        <th>AVG</th>
+                        <th>AF</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="table-container">
+            <div class="teamAndTime">
+                <h3 id="awayTeam"></h3>
+            </div>
+            <table id="team1">
+                <thead>
+                    <tr>
+                        <th><i class="fa-solid fa-circle tableFocus" data-target="homeTeam" title="Jump to other team"></i></th>
+                        <th></th>
+                        <th class="playerNameHeader">Name</th>
+                        <th class="hide-on-mobile">G.B</th>
+                        <th>K</th>
+                        <th>H</th>
+                        <th>M</th>
+                        <th>T</th>
+                        <th>TOG</th>
+                        <th>AVG</th>
+                        <th>AF</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tooltip" role="dialog" aria-label="Player options">
+        <div class="triangle"></div>
+        <i class="fa-solid fa-xmark" id="close-btn" aria-label="Close"></i>
+        <img id="tooltipImage" src="" alt="">
+        <ul>
+            <li><div class="circle" id="orange" data-colour="orange" title="Orange"></div></li>
+            <li><div class="circle" id="blue" data-colour="blue" title="Blue"></div></li>
+            <li><div class="circle" id="purple" data-colour="purple" title="Purple"></div></li>
+            <li><div class="circle" id="default" data-colour="default" title="Clear"></div></li>
+        </ul>
+        <ul>
+            <li><img class="customIcon" data-icon="fire" src="/icons/fire.png" alt="On fire" title="On fire"></li>
+            <li><img class="customIcon" data-icon="ice" src="/icons/ice.png" alt="Cold" title="Cold"></li>
+            <li><img class="customIcon" data-icon="injuredPlaying" src="/icons/bandaid.png" alt="Playing injured" title="Playing injured"></li>
+            <li><img class="customIcon" data-icon="tagged" src="/icons/padlock.png" alt="Tagged" title="Tagged"></li>
+            <li><img class="customIcon" data-icon="tagger" src="/icons/tag.png" alt="Tagging" title="Tagging"></li>
+            <li><img class="customIcon" data-icon="injuredOut" src="/icons/redcross.png" alt="Injured" title="Injured"></li>
+        </ul>
+        <button id="timelineBtn">View Timeline</button>
+    </div>
+
+    <div id="timelineHolder">
+        <span id="timelineInfo">
+            <img id="timelineImage" style="width: 150px" src="" alt="">
+            <div id="timelineText">
+                <p id="timelinePlayerName"></p>
+                <p id="playerPrice"></p>
+                <p id="playerPosition"></p>
+            </div>
+        </span>
+        <div>
+            <table id="timelineTable">
+                <tr>
+                    <th></th>
+                    <th id="Q1Header">Q1</th>
+                    <th id="Q2Header">Q2</th>
+                    <th id="Q3Header">Q3</th>
+                    <th id="Q4Header">Q4</th>
+                </tr>
+                <tr>
+                    <td><i id="hideTimeline" class="fa-solid fa-eye" title="Hide timeline"></i></td>
+                    <td id="Q1"></td>
+                    <td id="Q2"></td>
+                    <td id="Q3"></td>
+                    <td id="Q4"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="message-container">
+        <div class="chatbutton-container">
+            <button id="FootyLiveChat">FootyLive Chat</button>
+        </div>
+        <div id="chatFeed" aria-live="polite"></div>
+        <span class="chat-span">
+            <div class="input-container">
+                <input id="messageInput" type="text" maxlength="100" placeholder="Send message">
+                <button id="messageButton" aria-label="Send"><i class="fa-regular fa-comment"></i></button>
+            </div>
+            <div class="input-container">
+                <input id="usernameInput" type="text" maxlength="15" placeholder="Change username">
+                <button id="usernameButton" aria-label="Change username"><i class="fa-solid fa-pencil"></i></button>
+            </div>
+        </span>
+    </div>
+    <div id="backButton"><a href="/fixture" aria-label="Back to fixture"><i class="fa-solid fa-arrow-left-long"></i></a></div>
+
+    <script src="/js/match.js"></script>
+    <script src="https://kit.fontawesome.com/0bb575a0ce.js" crossorigin="anonymous"></script>
+</body>
+
+</html>

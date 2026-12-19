@@ -1,0 +1,594 @@
+[
+{
+"id": 1023261,
+"first_name": "Nick",
+"last_name": "Daicos",
+"squad_id": 40,
+"cost": 1089000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 108.1
+}
+},
+{
+"id": 1020895,
+"first_name": "Jai",
+"last_name": "Newcombe",
+"squad_id": 80,
+"cost": 723000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 86.4
+}
+},
+{
+"id": 1005054,
+"first_name": "Josh",
+"last_name": "Daicos",
+"squad_id": 40,
+"cost": 896000,
+"positions": [
+2,
+1
+],
+"stats": {
+"avg_points": 94.2
+}
+},
+{
+"id": 1000980,
+"first_name": "Lloyd",
+"last_name": "Meek",
+"squad_id": 80,
+"cost": 932000,
+"positions": [
+3
+],
+"stats": {
+"avg_points": 93.3
+}
+},
+{
+"id": 994295,
+"first_name": "Dan",
+"last_name": "Houston",
+"squad_id": 40,
+"cost": 610000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 66.8
+}
+},
+{
+"id": 1005144,
+"first_name": "Massimo",
+"last_name": "D'Ambrosio",
+"squad_id": 80,
+"cost": 708000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 70.4
+}
+},
+{
+"id": 297354,
+"first_name": "Karl",
+"last_name": "Amon",
+"squad_id": 80,
+"cost": 859000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 88.6
+}
+},
+{
+"id": 1006314,
+"first_name": "Dylan",
+"last_name": "Moore",
+"squad_id": 80,
+"cost": 894000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 81.8
+}
+},
+{
+"id": 297566,
+"first_name": "James",
+"last_name": "Sicily",
+"squad_id": 80,
+"cost": 815000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 79.1
+}
+},
+{
+"id": 990291,
+"first_name": "Darcy",
+"last_name": "Cameron",
+"squad_id": 40,
+"cost": 964000,
+"positions": [
+3
+],
+"stats": {
+"avg_points": 102
+}
+},
+{
+"id": 293871,
+"first_name": "Jack",
+"last_name": "Crisp",
+"squad_id": 40,
+"cost": 811000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 84.2
+}
+},
+{
+"id": 280965,
+"first_name": "Steele",
+"last_name": "Sidebottom",
+"squad_id": 40,
+"cost": 793000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 86.2
+}
+},
+{
+"id": 994185,
+"first_name": "Jordan",
+"last_name": "De Goey",
+"squad_id": 40,
+"cost": 513000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 52.7
+}
+},
+{
+"id": 1001024,
+"first_name": "Ned",
+"last_name": "Reeves",
+"squad_id": 80,
+"cost": 521000,
+"positions": [
+3
+],
+"stats": {
+"avg_points": 63
+}
+},
+{
+"id": 1007124,
+"first_name": "Conor",
+"last_name": "Nash",
+"squad_id": 80,
+"cost": 757000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 74.1
+}
+},
+{
+"id": 1017094,
+"first_name": "Connor",
+"last_name": "Macdonald",
+"squad_id": 80,
+"cost": 683000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 68
+}
+},
+{
+"id": 1003130,
+"first_name": "Patrick",
+"last_name": "Lipinski",
+"squad_id": 40,
+"cost": 602000,
+"positions": [
+2,
+4
+],
+"stats": {
+"avg_points": 66.9
+}
+},
+{
+"id": 296254,
+"first_name": "Jarman",
+"last_name": "Impey",
+"squad_id": 80,
+"cost": 915000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 77.2
+}
+},
+{
+"id": 992010,
+"first_name": "Brayden",
+"last_name": "Maynard",
+"squad_id": 40,
+"cost": 667000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 66.4
+}
+},
+{
+"id": 998114,
+"first_name": "Jack",
+"last_name": "Scrimshaw",
+"squad_id": 80,
+"cost": 531000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 53.8
+}
+},
+{
+"id": 998205,
+"first_name": "Harry",
+"last_name": "Perryman",
+"squad_id": 40,
+"cost": 581000,
+"positions": [
+1,
+2
+],
+"stats": {
+"avg_points": 63
+}
+},
+{
+"id": 998134,
+"first_name": "Josh",
+"last_name": "Battle",
+"squad_id": 80,
+"cost": 696000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 70.3
+}
+},
+{
+"id": 993794,
+"first_name": "Blake",
+"last_name": "Hardwick",
+"squad_id": 80,
+"cost": 609000,
+"positions": [
+1,
+4
+],
+"stats": {
+"avg_points": 62.7
+}
+},
+{
+"id": 1017110,
+"first_name": "Josh",
+"last_name": "Ward",
+"squad_id": 80,
+"cost": 727000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 75.9
+}
+},
+{
+"id": 1012857,
+"first_name": "Jack",
+"last_name": "Ginnivan",
+"squad_id": 80,
+"cost": 787000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 75.3
+}
+},
+{
+"id": 990290,
+"first_name": "Tom",
+"last_name": "Barrass",
+"squad_id": 80,
+"cost": 371000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 41.1
+}
+},
+{
+"id": 1023482,
+"first_name": "Cam",
+"last_name": "Mackenzie",
+"squad_id": 80,
+"cost": 552000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 62.5
+}
+},
+{
+"id": 1009421,
+"first_name": "Finn",
+"last_name": "Maginness",
+"squad_id": 80,
+"cost": 416000,
+"positions": [
+2,
+4
+],
+"stats": {
+"avg_points": 48.9
+}
+},
+{
+"id": 291351,
+"first_name": "Jack",
+"last_name": "Gunston",
+"squad_id": 80,
+"cost": 733000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 74.1
+}
+},
+{
+"id": 1022844,
+"first_name": "Oscar",
+"last_name": "Steene",
+"squad_id": 40,
+"cost": 230000,
+"positions": [
+3,
+4
+],
+"stats": {
+"avg_points": 0
+}
+},
+{
+"id": 1000887,
+"first_name": "Mitch",
+"last_name": "Lewis",
+"squad_id": 80,
+"cost": 511000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 45.5
+}
+},
+{
+"id": 293801,
+"first_name": "Jamie",
+"last_name": "Elliott",
+"squad_id": 40,
+"cost": 570000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 67.8
+}
+},
+{
+"id": 1023473,
+"first_name": "Nick",
+"last_name": "Watson",
+"squad_id": 80,
+"cost": 465000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 49.9
+}
+},
+{
+"id": 1000860,
+"first_name": "Lachie",
+"last_name": "Schultz",
+"squad_id": 40,
+"cost": 739000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 76.6
+}
+},
+{
+"id": 1017124,
+"first_name": "Ned",
+"last_name": "Long",
+"squad_id": 40,
+"cost": 680000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 77
+}
+},
+{
+"id": 1008089,
+"first_name": "Isaac",
+"last_name": "Quaynor",
+"squad_id": 40,
+"cost": 618000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 60
+}
+},
+{
+"id": 297504,
+"first_name": "Daniel",
+"last_name": "McStay",
+"squad_id": 40,
+"cost": 498000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 56.6
+}
+},
+{
+"id": 1027935,
+"first_name": "Josh",
+"last_name": "Weddle",
+"squad_id": 80,
+"cost": 733000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 69.7
+}
+},
+{
+"id": 1032922,
+"first_name": "William",
+"last_name": "Hayes",
+"squad_id": 40,
+"cost": 280000,
+"positions": [
+2,
+4
+],
+"stats": {
+"avg_points": 45
+}
+},
+{
+"id": 1032100,
+"first_name": "Calsher",
+"last_name": "Dear",
+"squad_id": 80,
+"cost": 427000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 42.9
+}
+},
+{
+"id": 298288,
+"first_name": "Darcy",
+"last_name": "Moore",
+"squad_id": 40,
+"cost": 407000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 44.2
+}
+},
+{
+"id": 1012873,
+"first_name": "Wil",
+"last_name": "Parker",
+"squad_id": 40,
+"cost": 308000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 31.7
+}
+},
+{
+"id": 1009392,
+"first_name": "Jack",
+"last_name": "Buller",
+"squad_id": 160,
+"cost": 453000,
+"positions": [
+4
+],
+"stats": {
+"avg_points": 47.2
+}
+},
+{
+"id": 991773,
+"first_name": "Billy",
+"last_name": "Frampton",
+"squad_id": 40,
+"cost": 427000,
+"positions": [
+1
+],
+"stats": {
+"avg_points": 42.4
+}
+},
+{
+"id": 1027501,
+"first_name": "Roan",
+"last_name": "Steele",
+"squad_id": 40,
+"cost": 324000,
+"positions": [
+2
+],
+"stats": {
+"avg_points": 46
+}
+}
+]
