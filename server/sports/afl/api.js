@@ -9,7 +9,7 @@
  *   api.afl.com.au/cfs/afl    — live scores, clock, player stats (anonymous token)
  */
 
-const { fetchJson: defaultFetchJson, HttpError } = require('./http');
+const { fetchJson: defaultFetchJson, HttpError } = require('../../sources/http');
 
 const FIXTURE_BASE = 'https://aflapi.afl.com.au/afl/v2';
 const STATS_BASE = 'https://api.afl.com.au/cfs/afl';

@@ -10,12 +10,30 @@ const MATCH_ID = 'CD_M20260140801';
 
 /** Real payloads from Collingwood v Hawthorn, 2026 Round 8 (a draw, 93-93). */
 function realMatch() {
-    const { toFantasyPlayer } = require('../server/sources/aflFantasy');
+    const { toFantasyPlayer } = require('../server/sources/fantasyDirectory');
+    const { FANTASY_POSITIONS } = require('../server/sports/afl');
     return {
         match: fixture(`match-${MATCH_ID}.json`),
         matchItem: fixture(`matchItem-${MATCH_ID}.json`),
         playerStats: fixture(`playerStats-${MATCH_ID}.json`),
-        fantasyPlayers: new Map(fixture('fantasyPlayers.json').map(p => [String(p.id), toFantasyPlayer(p)])),
+        fantasyPlayers: new Map(fixture('fantasyPlayers.json').map(p => [String(p.id), toFantasyPlayer(p, FANTASY_POSITIONS)])),
+    };
+}
+
+const NRL_MATCH_ID = '2026-r27-bulldogs-v-broncos';
+
+/** Real nrl.com payloads from Bulldogs v Broncos, 2026 Round 27 (20-34). */
+function realNrlMatch() {
+    const { toFantasyPlayer } = require('../server/sources/fantasyDirectory');
+    const { FANTASY_POSITIONS } = require('../server/sports/nrl');
+    const { toFixture } = require('../server/sports/nrl/normalize');
+    const draw = fixture('nrl-draw-2026-r27.json');
+    const raw = draw.fixtures.find(f => f.matchCentreUrl.includes('bulldogs-v-broncos'));
+    return {
+        draw,
+        fixture: toFixture({ number: 27, name: 'Round 27' }, raw),
+        match: fixture(`nrl-match-${NRL_MATCH_ID}.json`),
+        fantasyPlayers: new Map(fixture('nrl-fantasyPlayers.json').map(p => [String(p.id), toFantasyPlayer(p, FANTASY_POSITIONS)])),
     };
 }
 
@@ -34,4 +52,4 @@ function makeMatch({ id = 'CD_M20270140101', round = 1, status = 'SCHEDULED', st
 
 const silentLogger = { log() {}, warn() {}, error() {} };
 
-module.exports = { fixture, realMatch, makeMatch, MATCH_ID, silentLogger };
+module.exports = { fixture, realMatch, realNrlMatch, makeMatch, MATCH_ID, NRL_MATCH_ID, silentLogger };

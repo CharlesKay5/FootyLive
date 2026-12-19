@@ -7,8 +7,8 @@ const path = require('path');
 const fs = require('fs/promises');
 
 const { fetchJson, HttpError } = require('../server/sources/http');
-const { createAflApi } = require('../server/sources/aflApi');
-const { createFantasyDirectory } = require('../server/sources/aflFantasy');
+const { createAflApi } = require('../server/sports/afl/api');
+const { createFantasyDirectory } = require('../server/sources/fantasyDirectory');
 const { createJsonStore } = require('../server/store/jsonStore');
 const { silentLogger } = require('./helpers');
 
@@ -95,6 +95,8 @@ test('fantasy directory keeps the last good copy and backs off after a failure',
     let fail = false;
     let calls = 0;
     const dir = createFantasyDirectory({
+        url: 'https://example.test/players.json',
+        positions: { 1: 'DEF', 2: 'MID', 3: 'RUC', 4: 'FWD' },
         ttlMs: 1000,
         now: () => t,
         logger: silentLogger,

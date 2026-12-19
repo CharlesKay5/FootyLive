@@ -1254,3 +1254,11 @@ sup.statDiff.down { color: #b13b3b; }
 #round-list { width: max-content; min-width: 100%; margin: 0; padding: 0 10px; box-sizing: border-box; }
 /* Cards were a fixed 1100px and overflowed (off-screen on both sides) between 950px and 1140px. */
 .fixtureScoreboard { width: min(1100px, calc(100vw - 40px)); box-sizing: border-box; }
+
+/* Competition switch (AFL / NRL) */
+#fixtureTop { display: flex; align-items: center; gap: 20px; margin: 15px 15px 0; flex-wrap: wrap; }
+#fixtureTop #fixtureHeader { margin: 0; }
+#sport-switch { display: inline-flex; border-radius: 20px; overflow: hidden; background-color: var(--tablehead-background-color); }
+#sport-switch a { padding: 6px 16px; color: var(--text-color); text-decoration: none; font-weight: 600; }
+#sport-switch a.active { background-color: blue; color: white; }
+#scoreNote { text-align: center; font-size: 13px; opacity: 0.75; margin: 10px auto; max-width: 900px; }

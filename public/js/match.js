@@ -3,8 +3,54 @@
 (function () {
     const { el, getJson, postJson, connectLive, formatKickoff, marginText } = window.FootyLive;
 
-    const link = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+    const [sportId, , rawLink] = location.pathname.split('/').filter(Boolean);
+    const link = decodeURIComponent(rawLink || '');
     const $ = id => document.getElementById(id);
+
+    const avgText = p => (p.fantasyAvg == null ? '–' : Math.round(p.fantasyAvg));
+
+    /**
+     * Per-sport table layout and behaviour. A column shows `value(p)` (or `p[stat]`) and
+     * a +/- superscript for each stat in `diffs` (defaults to [stat]).
+     */
+    const SPORTS = {
+        afl: {
+            sortBy: 'fantasy',
+            periods: { count: 4, prefix: 'Q' },
+            hot: { minAvg: 50, minColdAvg: 55 },
+            columns: [
+                { label: 'G.B', cls: 'hide-on-mobile', value: p => `${p.goals}.${p.behinds}`, diffs: [['goals', ''], ['behinds', '.']] },
+                { label: 'K', stat: 'kicks' },
+                { label: 'H', stat: 'handballs' },
+                { label: 'M', stat: 'marks' },
+                { label: 'T', stat: 'tackles' },
+                { label: 'TOG', value: p => `${Math.round(p.tog)}%`, diffs: [] },
+                { label: 'AVG', value: avgText, diffs: [], title: 'AFL Fantasy season average' },
+                { label: 'AF', stat: 'fantasy', title: 'AFL Fantasy points' },
+            ],
+        },
+        nrl: {
+            sortBy: 'supercoach',
+            periods: { count: 2, prefix: 'H' },
+            hot: { minAvg: 30, minColdAvg: 35 },
+            note: 'SC* is an estimate of SuperCoach points from nrl.com stats. nrl.com doesn\'t say which runs went 8m+ or which offloads were effective, and doesn\'t publish try contributions, so the real score can differ by a few points. NF is the official NRL Fantasy score.',
+            columns: [
+                { label: 'T', stat: 'tries', title: 'Tries' },
+                { label: 'TA', stat: 'tryAssists', cls: 'hide-on-mobile', title: 'Try assists' },
+                { label: 'LB', stat: 'lineBreaks', cls: 'hide-on-mobile', title: 'Line breaks' },
+                { label: 'TB', stat: 'tackleBreaks', cls: 'hide-on-mobile', title: 'Tackle breaks' },
+                { label: 'Runs', value: p => `${p.runs} (${p.runMetres}m)`, diffs: [['runs', '']], cls: 'hide-on-mobile', title: 'Runs (metres)' },
+                { label: 'Tkl', stat: 'tackles', title: 'Tackles' },
+                { label: 'MT', stat: 'missedTackles', cls: 'hide-on-mobile', title: 'Missed tackles' },
+                { label: 'Off', stat: 'offloads', cls: 'hide-on-mobile', title: 'Offloads' },
+                { label: 'Min', stat: 'minutes', diffs: [], title: 'Minutes played' },
+                { label: 'AVG', value: avgText, diffs: [], title: 'NRL Fantasy season average' },
+                { label: 'NF', stat: 'fantasy', title: 'NRL Fantasy points (official)' },
+                { label: 'SC*', stat: 'supercoach', title: 'SuperCoach points (estimate)' },
+            ],
+        },
+    };
+    const config = SPORTS[sportId] || SPORTS.afl;
 
     const ICONS = {
         fire: { src: '/icons/fire.png', alt: 'On fire' },
@@ -17,7 +63,6 @@
         subbedOut: { src: '/icons/redvest.png', alt: 'Subbed out' },
     };
     const COLOURS = ['orange', 'blue', 'purple'];
-    const DIFF_STATS = ['goals', 'behinds', 'kicks', 'handballs', 'marks', 'tackles', 'fantasy'];
     const HIGHLIGHT_MS = 5000;
 
     // ---- Local preferences ------------------------------------------------------------
@@ -26,9 +71,35 @@
     }
     const writeStore = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 
-    // Row colours follow a player across matches; manual icons are per match.
-    const colours = readStore('playerColours', {});
-    const manualIcons = readStore(`icons:${link}`, {});
+    // Row colours follow a player across matches (per sport); manual icons are per match.
+    const coloursKey = sportId === 'afl' ? 'playerColours' : `playerColours:${sportId}`;
+    const iconsKey = `icons:${sportId}:${link}`;
+    const colours = readStore(coloursKey, {});
+    const manualIcons = readStore(iconsKey, {});
+
+    // ---- Table headers ------------------------------------------------------------------
+    function buildHeaders() {
+        for (const side of [0, 1]) {
+            const other = side === 0 ? 'awayTeam' : 'homeTeam';
+            const row = $(`team${side}`).querySelector('thead tr');
+            row.replaceChildren(
+                el('th', {}, el('i', {
+                    class: 'fa-solid fa-circle tableFocus',
+                    title: 'Jump to other team',
+                    onclick: () => $(other).scrollIntoView({ behavior: 'smooth' }),
+                })),
+                el('th'),
+                el('th', { class: 'playerNameHeader', text: 'Name' }),
+                ...config.columns.map(c => el('th', { class: c.cls, title: c.title, text: c.label })),
+            );
+        }
+        if (config.note) {
+            $('scoreNote').textContent = config.note;
+            $('scoreNote').hidden = false;
+        }
+        if (config.periods.count === 2) document.querySelectorAll('.period34').forEach(e => { e.hidden = true; });
+        $('backLink').href = `/${sportId}`;
+    }
 
     // ---- Rendering ----------------------------------------------------------------------
     let latest = null; // last { game, players } from the server
@@ -38,10 +109,10 @@
         if (player.sub) return 'sub';
         const avg = Number(player.fantasyAvg);
         const pct = game.finished ? 100 : Number(player.gamePercentage);
-        if (!(avg > 50) || !(pct > 30)) return null;
+        if (!(avg > config.hot.minAvg) || !(pct > 30)) return null;
         const expected = avg * pct / 100;
         if (player.fantasy >= expected * 1.3) return 'fire';
-        if (avg > 55 && player.fantasy <= expected * 0.6) return 'ice';
+        if (avg > config.hot.minColdAvg && player.fantasy <= expected * 0.6) return 'ice';
         return null;
     }
 
@@ -56,7 +127,7 @@
                 img.addEventListener('click', event => {
                     event.stopPropagation();
                     delete manualIcons[player.playerID];
-                    writeStore(`icons:${link}`, manualIcons);
+                    writeStore(iconsKey, manualIcons);
                     rerender();
                 });
             }
@@ -72,24 +143,22 @@
 
     function playerRow(player, game, before) {
         const diff = stat => (before ? (player[stat] || 0) - (before[stat] || 0) : 0);
+        const cells = config.columns.map(c => {
+            const text = c.value ? c.value(player) : String(player[c.stat] ?? '');
+            const diffs = c.diffs || [[c.stat, '']];
+            return el('td', { class: c.cls }, text, ...diffs.map(([stat, prefix]) => diffSup(diff(stat), prefix)));
+        });
         const row = el('tr', { id: `player-${player.playerID}`, 'data-player': player.playerID },
             iconCell(player, game),
             el('td', { text: player.number }),
             el('td', { class: 'playerName', text: player.name, title: player.fullName || player.name, tabindex: 0 }),
-            el('td', { class: 'hide-on-mobile' }, `${player.goals}.${player.behinds}`, diffSup(diff('goals')), diffSup(diff('behinds'), '.')),
-            el('td', {}, String(player.kicks), diffSup(diff('kicks'))),
-            el('td', {}, String(player.handballs), diffSup(diff('handballs'))),
-            el('td', {}, String(player.marks), diffSup(diff('marks'))),
-            el('td', {}, String(player.tackles), diffSup(diff('tackles'))),
-            el('td', { text: `${Math.round(player.tog)}%` }),
-            el('td', { text: player.fantasyAvg == null ? '–' : Math.round(player.fantasyAvg) }),
-            el('td', {}, String(player.fantasy), diffSup(diff('fantasy'))),
+            ...cells,
         );
         const colour = colours[player.playerID];
         if (COLOURS.includes(colour)) row.classList.add(`row-${colour}`);
-        const fantasyDiff = diff('fantasy');
-        if (fantasyDiff > 0) row.classList.add('flash-up');
-        else if (fantasyDiff < 0) row.classList.add('flash-down');
+        const scoreDiff = diff(config.sortBy);
+        if (scoreDiff > 0) row.classList.add('flash-up');
+        else if (scoreDiff < 0) row.classList.add('flash-down');
         if (player.benched) row.querySelector('.playerName').classList.add('benched');
 
         const nameCell = row.querySelector('.playerName');
@@ -98,19 +167,23 @@
         return row;
     }
 
+    function setLogo(img, src, team) {
+        img.src = src || '/icons/foop.png';
+        img.alt = `${team} logo`;
+    }
+
     function renderScoreboard(game, home, away) {
         const started = game.live || game.finished;
         document.title = `${game.team0} v ${game.team1} – FootyLive`;
         $('homeTeam').textContent = game.team0;
         $('awayTeam').textContent = game.team1;
-        $('homeTeamIcon').src = `/svg/${encodeURIComponent(game.team0icon)}.svg`;
-        $('homeTeamIcon').alt = `${game.team0} logo`;
-        $('awayTeamIcon').src = `/svg/${encodeURIComponent(game.team1icon)}.svg`;
-        $('awayTeamIcon').alt = `${game.team1} logo`;
+        setLogo($('homeTeamIcon'), game.team0logo, game.team0);
+        setLogo($('awayTeamIcon'), game.team1logo, game.team1);
         $('homeTeamScore').textContent = game.team0score;
         $('awayTeamScore').textContent = game.team1score;
-        $('homeTeamSecondaryScore').textContent = home?.teamScore || '';
-        $('awayTeamSecondaryScore').textContent = away?.teamScore || '';
+        // AFL shows goals.behinds under the score; NRL scores have no breakdown.
+        $('homeTeamSecondaryScore').textContent = sportId === 'afl' ? (home?.teamScore || '') : '';
+        $('awayTeamSecondaryScore').textContent = sportId === 'afl' ? (away?.teamScore || '') : '';
         $('currentPeriod').textContent = started ? game.time : formatKickoff(game.date);
         $('margin').textContent = marginText(game.team0, game.team1, game.team0score, game.team1score, started, game.finished);
         const pct = game.finished ? 100 : (home?.gamePercentage ?? 0);
@@ -125,7 +198,7 @@
 
         for (const [side, list] of [[0, team0], [1, team1]]) {
             const rows = [...list]
-                .sort((a, b) => b.fantasy - a.fantasy)
+                .sort((a, b) => (b[config.sortBy] || 0) - (a[config.sortBy] || 0))
                 .map(p => playerRow(p, game, highlight ? previous.get(p.playerID) : null));
             $(`team${side}`).querySelector('tbody').replaceChildren(...rows);
         }
@@ -148,7 +221,7 @@
     async function loadMatch() {
         const token = ++loadToken;
         try {
-            const entry = await getJson(`/api/matches/${encodeURIComponent(link)}`);
+            const entry = await getJson(`/api/${sportId}/matches/${encodeURIComponent(link)}`);
             if (token !== loadToken) return;
             const changed = latest && entry.updatedAt !== latest.updatedAt;
             latest = entry;
@@ -199,7 +272,7 @@
         const colour = circle.dataset.colour;
         if (COLOURS.includes(colour)) colours[tooltipPlayer.playerID] = colour;
         else delete colours[tooltipPlayer.playerID];
-        writeStore('playerColours', colours);
+        writeStore(coloursKey, colours);
         closeTooltip();
         rerender();
     }));
@@ -207,7 +280,7 @@
     tooltip.querySelectorAll('[data-icon]').forEach(icon => icon.addEventListener('click', () => {
         if (!tooltipPlayer || !ICONS[icon.dataset.icon]) return;
         manualIcons[tooltipPlayer.playerID] = icon.dataset.icon;
-        writeStore(`icons:${link}`, manualIcons);
+        writeStore(iconsKey, manualIcons);
         closeTooltip();
         rerender();
     }));
@@ -244,17 +317,18 @@
         if (!player) return;
         let events = [];
         try {
-            events = await getJson(`/api/matches/${encodeURIComponent(link)}/timeline/${encodeURIComponent(player.playerID)}`);
+            events = await getJson(`/api/${sportId}/matches/${encodeURIComponent(link)}/timeline/${encodeURIComponent(player.playerID)}`);
         } catch (err) {
             console.warn('Timeline unavailable:', err.message);
         }
         if (player !== timelinePlayer) return;
 
-        for (let q = 1; q <= 4; q++) {
-            const quarterEvents = events.filter(e => e.quarter === q);
-            const total = quarterEvents.reduce((sum, e) => sum + e.fantasy, 0);
-            $(`Q${q}Header`).textContent = `Q${q} (${total})`;
-            $(`Q${q}`).replaceChildren(...quarterEvents.reverse().map(e => el('p', {
+        const { count, prefix } = config.periods;
+        for (let q = 1; q <= count; q++) {
+            const periodEvents = events.filter(e => e.quarter === q);
+            const total = periodEvents.reduce((sum, e) => sum + e.fantasy, 0);
+            $(`Q${q}Header`).textContent = `${prefix}${q} (${total})`;
+            $(`Q${q}`).replaceChildren(...periodEvents.reverse().map(e => el('p', {
                 text: `${e.time}: ${e.fantasy > 0 ? '+' : ''}${e.fantasy} (${e.difference}${e.stat})`,
             })));
         }
@@ -265,6 +339,7 @@
 
     // ---- Chat -------------------------------------------------------------------------
     const chatFeed = $('chatFeed');
+    const chatUrl = `/api/${sportId}/chat/${encodeURIComponent(link)}`;
     let identity = readStore('chatIdentity', null);
 
     async function ensureIdentity() {
@@ -276,7 +351,7 @@
 
     async function loadChat() {
         try {
-            const messages = await getJson(`/api/chat/${encodeURIComponent(link)}`);
+            const messages = await getJson(chatUrl);
             const atBottom = chatFeed.scrollHeight - chatFeed.scrollTop - chatFeed.clientHeight < 40;
             chatFeed.replaceChildren(...messages.map(m => (m.system
                 ? el('p', { class: 'systemMessage', text: m.text })
@@ -292,16 +367,16 @@
         chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
-    async function sendMessage() {
+    async function sendMessage(retried = false) {
         const input = $('messageInput');
         const text = input.value.trim();
         if (!text) return;
         try {
             if (!identity) await ensureIdentity();
-            await postJson(`/api/chat/${encodeURIComponent(link)}`, { token: identity.token, text });
+            await postJson(chatUrl, { token: identity.token, text });
             input.value = '';
         } catch (err) {
-            if (err.status === 401) { identity = null; return sendMessage(); }
+            if (err.status === 401 && !retried) { identity = null; return sendMessage(true); }
             chatNotice(err.message);
         }
     }
@@ -312,7 +387,7 @@
         if (!username) return;
         try {
             if (!identity) await ensureIdentity();
-            const result = await postJson('/api/chat/username', { token: identity.token, username, link });
+            const result = await postJson('/api/chat/username', { token: identity.token, username, sport: sportId, link });
             identity.username = result.username;
             writeStore('chatIdentity', identity);
             input.value = '';
@@ -322,18 +397,14 @@
         }
     }
 
-    $('messageButton').addEventListener('click', sendMessage);
+    $('messageButton').addEventListener('click', () => sendMessage());
     $('messageInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
     $('usernameButton').addEventListener('click', changeUsername);
     $('usernameInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); changeUsername(); } });
 
-    document.querySelectorAll('.tableFocus').forEach(btn => btn.addEventListener('click', () => {
-        $(btn.dataset.target).scrollIntoView({ behavior: 'smooth' });
-    }));
-
     // ---- Live updates -------------------------------------------------------------------
     connectLive(message => {
-        if (message.link !== link) return;
+        if (message.sport !== sportId || message.link !== link) return;
         if (message.type === 'match') loadMatch();
         else if (message.type === 'chat') loadChat();
     }, () => { loadMatch(); loadChat(); });
@@ -341,6 +412,7 @@
     // Fallback refresh in case a notification is missed.
     setInterval(() => { if (!document.hidden) loadMatch(); }, 60_000);
 
+    buildHeaders();
     loadMatch();
     loadChat();
     ensureIdentity().catch(err => console.warn('Chat identity failed:', err.message));

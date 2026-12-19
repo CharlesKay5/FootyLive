@@ -6,13 +6,13 @@ const { WebSocketServer, WebSocket } = require('ws');
 
 const { loadConfig } = require('./config');
 const { createApp } = require('./app');
-const { createAflApi } = require('./sources/aflApi');
-const { createFantasyDirectory } = require('./sources/aflFantasy');
 const { createJsonStore } = require('./store/jsonStore');
 const { createPgPool, createPgStore } = require('./store/pgStore');
-const { createSeasonService } = require('./services/seasonService');
-const { createMatchService } = require('./services/matchService');
+const { createSeasonService } = require('./core/seasonService');
+const { createMatchService } = require('./core/matchService');
 const { createChatService } = require('./chat/chatService');
+const { createAflSport } = require('./sports/afl');
+const { createNrlSport } = require('./sports/nrl');
 
 /**
  * Run `fn` now and then every `ms`, never overlapping itself. If it fails while
@@ -38,25 +38,37 @@ function every(ms, name, fn, { retrySoon = () => false } = {}) {
 
 async function main() {
     const config = loadConfig();
-    const api = createAflApi();
-    const fantasy = createFantasyDirectory({ ttlMs: config.fantasyTtlMs });
+
     let pool = null;
-    let matchStore;
-    let chatStore;
+    let storeFor;
     if (config.databaseUrl) {
         pool = createPgPool(config.databaseUrl);
-        matchStore = createPgStore(pool, 'matches');
-        chatStore = createPgStore(pool, 'chat');
+        storeFor = namespace => createPgStore(pool, namespace);
         console.log('[store] using Postgres (DATABASE_URL)');
     } else {
-        matchStore = createJsonStore(path.join(config.dataDir, 'matches'));
-        chatStore = createJsonStore(config.dataDir);
+        storeFor = namespace => createJsonStore(path.join(config.dataDir, namespace));
         console.log(`[store] using JSON files in ${config.dataDir}`);
     }
 
-    const seasonService = createSeasonService({ api, config });
-    const matchService = createMatchService({ api, fantasy, store: matchStore, seasonService });
-    const chatService = createChatService({ store: chatStore });
+    const sportAdapters = [
+        createAflSport({ fantasyTtlMs: config.fantasyTtlMs }),
+        createNrlSport({ fantasyTtlMs: config.fantasyTtlMs }),
+    ];
+    const sports = new Map();
+    for (const sport of sportAdapters) {
+        const seasonService = createSeasonService({
+            sport,
+            config: {
+                seasonYear: config.seasonYears[sport.id],
+                preseasonLeadDays: config.preseasonLeadDays,
+                roundSwitchDays: config.roundSwitchDays,
+            },
+        });
+        const matchService = createMatchService({ sport, store: storeFor(`${sport.id}-matches`), seasonService });
+        sports.set(sport.id, { sport, seasonService, matchService });
+    }
+
+    const chatService = createChatService({ store: storeFor('chat') });
     await chatService.load();
 
     let wss;
@@ -67,7 +79,7 @@ async function main() {
         }
     };
 
-    const app = createApp({ seasonService, matchService, chatService, notify, trustProxy: config.trustProxy });
+    const app = createApp({ sports, chatService, notify, trustProxy: config.trustProxy });
     const server = http.createServer(app);
 
     // Server -> client notifications only; anything clients send is ignored.
@@ -87,19 +99,21 @@ async function main() {
         }
     }, 30_000);
 
-    const timers = [
-        every(config.fixturePollMs, 'fixture', async () => {
-            await seasonService.refresh();
-            notify({ type: 'fixture' });
-        }, { retrySoon: () => !seasonService.isReady() }),
-        every(config.livePollMs, 'live', async () => {
-            if (!seasonService.isReady()) return;
-            const updated = await matchService.pollActive();
-            for (const link of updated) notify({ type: 'match', link });
-            if (updated.length > 0) notify({ type: 'fixture' });
-        }),
-        heartbeat,
-    ];
+    const timers = [heartbeat];
+    for (const { sport, seasonService, matchService } of sports.values()) {
+        timers.push(
+            every(config.fixturePollMs, `${sport.id}-fixture`, async () => {
+                await seasonService.refresh();
+                notify({ type: 'fixture', sport: sport.id });
+            }, { retrySoon: () => !seasonService.isReady() }),
+            every(config.livePollMs, `${sport.id}-live`, async () => {
+                if (!seasonService.isReady()) return;
+                const updated = await matchService.pollActive();
+                for (const link of updated) notify({ type: 'match', sport: sport.id, link });
+                if (updated.length > 0) notify({ type: 'fixture', sport: sport.id });
+            }),
+        );
+    }
 
     server.listen(config.port, () => console.log(`FootyLive listening on http://localhost:${config.port}`));
 

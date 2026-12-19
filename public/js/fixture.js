@@ -3,16 +3,17 @@
 (function () {
     const { el, getJson, connectLive, marginText } = window.FootyLive;
 
+    const sport = location.pathname.split('/').filter(Boolean)[0] || 'afl';
+    document.querySelectorAll('#sport-switch a').forEach(a => {
+        if (a.dataset.sport === sport) a.classList.add('active');
+    });
+
     const roundList = document.getElementById('round-list');
     const header = document.getElementById('fixtureHeader');
     const container = document.getElementById('fixture-data');
 
     let rounds = [];
     let selectedRound = null;
-
-    function roundLabel(round) {
-        return /^Round \d+$/.test(round.name) ? String(round.number) : round.abbreviation;
-    }
 
     function renderRoundList(currentRound) {
         roundList.replaceChildren(...rounds.map(round => el('li', {
@@ -22,7 +23,7 @@
                 round.number === selectedRound ? 'active' : '',
                 round.number === currentRound ? 'current' : '',
             ].join(' ').trim(),
-            text: roundLabel(round),
+            text: round.abbreviation,
             onclick: () => selectRound(round.number),
         })));
         // Centre the selected round within the round bar only (scrollIntoView would also
@@ -32,11 +33,11 @@
         if (active && bar) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
     }
 
-    function teamBlock(side, name, icon, score) {
+    function teamBlock(side, name, logo, score) {
         const nameEl = el('h2', { class: 'hide-on-mobile', text: name });
         const iconEl = el('img', {
             id: side === 'home' ? 'homeTeamIcon' : 'awayTeamIcon',
-            src: `/svg/${encodeURIComponent(icon)}.svg`,
+            src: logo || '/icons/foop.png',
             alt: `${name} logo`,
         });
         const scoreEl = el('h2', { id: side === 'home' ? 'homeTeamScore' : 'awayTeamScore', text: score });
@@ -48,14 +49,14 @@
         const started = game.live || game.finished;
         const status = game.live ? 'live' : game.finished ? 'finished' : 'upcoming';
         const kickoff = new Date(game.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-        return el('a', { href: `/fixture/${encodeURIComponent(game.link)}`, class: `fixtureScoreboard status-${status}` },
-            teamBlock('home', game.team0, game.team0icon, started ? game.team0score : ''),
+        return el('a', { href: `/${sport}/match/${encodeURIComponent(game.link)}`, class: `fixtureScoreboard status-${status}` },
+            teamBlock('home', game.team0, game.team0logo, started ? game.team0score : ''),
             el('div', { class: 'gameInfo' },
                 el('h2', { id: 'currentPeriod', text: started ? game.time : kickoff }),
                 el('p', { id: 'margin', text: marginText(game.team0, game.team1, game.team0score, game.team1score, started, game.finished) }),
                 el('p', { id: 'gameLocation', text: game.location }),
             ),
-            teamBlock('away', game.team1, game.team1icon, started ? game.team1score : ''),
+            teamBlock('away', game.team1, game.team1logo, started ? game.team1score : ''),
         );
     }
 
@@ -84,10 +85,10 @@
     async function loadRound(number) {
         const token = ++loadToken;
         try {
-            const data = await getJson(`/api/rounds/${number}`);
+            const data = await getJson(`/api/${sport}/rounds/${number}`);
             if (token !== loadToken) return; // a newer request superseded this one
             const round = rounds.find(r => r.number === number);
-            header.textContent = round ? round.name : '';
+            header.textContent = round ? `${round.name}` : '';
             renderGames(data.games);
         } catch (err) {
             if (token !== loadToken) return;
@@ -107,10 +108,10 @@
     let currentRoundNumber = null;
     async function init() {
         try {
-            const season = await getJson('/api/season');
+            const season = await getJson(`/api/${sport}/season`);
             rounds = season.rounds;
             currentRoundNumber = season.currentRound;
-            document.title = `FootyLive – ${season.season.year}`;
+            document.title = `FootyLive – ${season.sport.name} ${season.season.year}`;
             const requested = Number(new URL(location.href).searchParams.get('round'));
             const valid = rounds.some(r => r.number === requested) && new URL(location.href).searchParams.has('round');
             selectRound(valid ? requested : season.currentRound);
@@ -127,7 +128,7 @@
     }
 
     connectLive(message => {
-        if (message.type === 'fixture' || message.type === 'match') scheduleRefresh();
+        if (message.sport === sport && (message.type === 'fixture' || message.type === 'match')) scheduleRefresh();
     }, scheduleRefresh);
 
     init();

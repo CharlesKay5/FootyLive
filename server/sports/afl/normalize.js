@@ -14,6 +14,8 @@ const { matchPhase, toIsoUtc } = require('./matchStatus');
 const EST_PERIOD_SECONDS = 30 * 60;
 const BREAK_LABELS = { 1: 'Quarter Time', 2: 'Half Time', 3: 'Three Quarter Time' };
 
+const logoUrl = team => `/svg/${encodeURIComponent(team.icon)}.svg`;
+
 function formatClock(totalSeconds) {
     const s = Math.max(0, Math.floor(toCount(totalSeconds)));
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -81,8 +83,8 @@ function toFixtureGame(match, matchItem) {
         location: match.venue?.name || '',
         team0: home.name,
         team1: away.name,
-        team0icon: home.icon,
-        team1icon: away.icon,
+        team0logo: logoUrl(home),
+        team1logo: logoUrl(away),
         team0score: scores.home.total,
         team1score: scores.away.total,
     };
@@ -141,7 +143,7 @@ function toPlayers(match, matchItem, playerStats, fantasyPlayers = new Map()) {
 
             players.push({
                 playerID: `${name}-${number}`,
-                aflId,
+                sourceId: aflId,
                 number,
                 name,
                 fullName: [info.playerName?.givenName, info.playerName?.surname].filter(Boolean).join(' '),
@@ -157,7 +159,7 @@ function toPlayers(match, matchItem, playerStats, fantasyPlayers = new Map()) {
                 fieldPosition,
                 team: side,
                 teamName: team.name,
-                teamIcon: team.icon,
+                teamLogo: logoUrl(team),
                 teamScore: `${score.goals}.${score.behinds}`,
                 teamScoreTotal: score.total,
                 time: clock.label,

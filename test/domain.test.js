@@ -3,11 +3,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { fantasyPoints } = require('../server/domain/fantasy');
-const { toPlayers, toFixtureGame, clockState } = require('../server/domain/normalize');
-const { diffSnapshots } = require('../server/domain/timeline');
-const { matchPhase, toIsoUtc } = require('../server/domain/matchStatus');
-const { resolveTeam } = require('../server/domain/teams');
+const { fantasyPoints } = require('../server/sports/afl/fantasy');
+const { toPlayers, toFixtureGame, clockState } = require('../server/sports/afl/normalize');
+const { diffSnapshots } = require('../server/core/timeline');
+const { matchPhase, toIsoUtc } = require('../server/sports/afl/matchStatus');
+const { resolveTeam } = require('../server/sports/afl/teams');
+const { createAflSport } = require('../server/sports/afl');
+
+const AFL_SCORING = createAflSport({ api: {}, fantasy: {} }).timelineScoring;
 const { realMatch } = require('./helpers');
 
 test('fantasyPoints applies AFL Fantasy scoring', () => {
@@ -97,9 +100,9 @@ test('resolveTeam uses stable ids even when the feed renames a team', () => {
 });
 
 test('diffSnapshots emits one event per changed stat for live players', () => {
-    const before = [{ aflId: 'A', playerID: 'J.Smith-1', live: 1, kicks: 3, goals: 0, freesagainst: 0 }];
-    const after = [{ aflId: 'A', playerID: 'J.Smith-1', live: 1, quarter: 2, time: 'Q2 05:10', kicks: 5, goals: 1, freesagainst: 1 }];
-    const events = diffSnapshots(before, after);
+    const before = [{ sourceId: 'A', playerID: 'J.Smith-1', live: 1, kicks: 3, goals: 0, freesagainst: 0 }];
+    const after = [{ sourceId: 'A', playerID: 'J.Smith-1', live: 1, quarter: 2, time: 'Q2 05:10', kicks: 5, goals: 1, freesagainst: 1 }];
+    const events = diffSnapshots(before, after, AFL_SCORING);
     assert.deepEqual(events.map(e => [e.stat, e.difference, e.fantasy, e.quarter, e.time]), [
         ['k', 2, 6, 2, '05:10'],
         ['g', 1, 6, 2, '05:10'],
@@ -108,10 +111,10 @@ test('diffSnapshots emits one event per changed stat for live players', () => {
 });
 
 test('diffSnapshots is silent on the first snapshot and for finished games', () => {
-    const p = { aflId: 'A', playerID: 'x-1', live: 1, kicks: 5 };
-    assert.deepEqual(diffSnapshots(undefined, [p]), []);
-    assert.deepEqual(diffSnapshots([], [p]), []);
-    assert.deepEqual(diffSnapshots([{ ...p, kicks: 1 }], [{ ...p, live: 0 }]), []);
+    const p = { sourceId: 'A', playerID: 'x-1', live: 1, kicks: 5 };
+    assert.deepEqual(diffSnapshots(undefined, [p], AFL_SCORING), []);
+    assert.deepEqual(diffSnapshots([], [p], AFL_SCORING), []);
+    assert.deepEqual(diffSnapshots([{ ...p, kicks: 1 }], [{ ...p, live: 0 }], AFL_SCORING), []);
     // New player appearing mid-game produces nothing.
-    assert.deepEqual(diffSnapshots([p], [p, { aflId: 'B', playerID: 'y-2', live: 1, kicks: 9 }]), []);
+    assert.deepEqual(diffSnapshots([p], [p, { sourceId: 'B', playerID: 'y-2', live: 1, kicks: 9 }], AFL_SCORING), []);
 });

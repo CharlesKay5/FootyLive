@@ -44,21 +44,7 @@
                 <h3 id="homeTeam"></h3>
             </div>
             <table id="team0">
-                <thead>
-                    <tr>
-                        <th><i class="fa-solid fa-circle tableFocus" data-target="awayTeam" title="Jump to other team"></i></th>
-                        <th></th>
-                        <th class="playerNameHeader">Name</th>
-                        <th class="hide-on-mobile">G.B</th>
-                        <th>K</th>
-                        <th>H</th>
-                        <th>M</th>
-                        <th>T</th>
-                        <th>TOG</th>
-                        <th>AVG</th>
-                        <th>AF</th>
-                    </tr>
-                </thead>
+                <thead><tr></tr></thead>
                 <tbody></tbody>
             </table>
         </div>
@@ -67,25 +53,13 @@
                 <h3 id="awayTeam"></h3>
             </div>
             <table id="team1">
-                <thead>
-                    <tr>
-                        <th><i class="fa-solid fa-circle tableFocus" data-target="homeTeam" title="Jump to other team"></i></th>
-                        <th></th>
-                        <th class="playerNameHeader">Name</th>
-                        <th class="hide-on-mobile">G.B</th>
-                        <th>K</th>
-                        <th>H</th>
-                        <th>M</th>
-                        <th>T</th>
-                        <th>TOG</th>
-                        <th>AVG</th>
-                        <th>AF</th>
-                    </tr>
-                </thead>
+                <thead><tr></tr></thead>
                 <tbody></tbody>
             </table>
         </div>
     </div>
+
+    <p id="scoreNote" hidden></p>
 
     <div id="tooltip" role="dialog" aria-label="Player options">
         <div class="triangle"></div>
@@ -123,15 +97,15 @@
                     <th></th>
                     <th id="Q1Header">Q1</th>
                     <th id="Q2Header">Q2</th>
-                    <th id="Q3Header">Q3</th>
-                    <th id="Q4Header">Q4</th>
+                    <th id="Q3Header" class="period34">Q3</th>
+                    <th id="Q4Header" class="period34">Q4</th>
                 </tr>
                 <tr>
                     <td><i id="hideTimeline" class="fa-solid fa-eye" title="Hide timeline"></i></td>
                     <td id="Q1"></td>
                     <td id="Q2"></td>
-                    <td id="Q3"></td>
-                    <td id="Q4"></td>
+                    <td id="Q3" class="period34"></td>
+                    <td id="Q4" class="period34"></td>
                 </tr>
             </table>
         </div>
@@ -153,7 +127,7 @@
             </div>
         </span>
     </div>
-    <div id="backButton"><a href="/fixture" aria-label="Back to fixture"><i class="fa-solid fa-arrow-left-long"></i></a></div>
+    <div id="backButton"><a id="backLink" href="/" aria-label="Back to fixture"><i class="fa-solid fa-arrow-left-long"></i></a></div>
 
     <script src="/js/match.js"></script>
     <script src="https://kit.fontawesome.com/0bb575a0ce.js" crossorigin="anonymous"></script>

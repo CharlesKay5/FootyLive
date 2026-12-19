@@ -21,7 +21,10 @@ function loadConfig() {
         // Postgres connection string. When set, data is stored there instead of DATA_DIR.
         databaseUrl: process.env.DATABASE_URL || null,
         // Force a season (e.g. 2027). Leave unset to pick it automatically.
-        seasonYear: intEnv('AFL_SEASON', null, { min: 2012 }),
+        seasonYears: {
+            afl: intEnv('AFL_SEASON', null, { min: 2012 }),
+            nrl: intEnv('NRL_SEASON', null, { min: 1998 }),
+        },
         // Show next season's fixture this many days before its first match.
         preseasonLeadDays: intEnv('PRESEASON_LEAD_DAYS', 30, { min: 0 }),
         // Move to the next round this many days before its first match.

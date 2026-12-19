@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createMatchService } = require('../server/services/matchService');
+const { createMatchService } = require('../server/core/matchService');
+const { createAflSport, toFixture } = require('../server/sports/afl');
 const { realMatch, MATCH_ID, silentLogger } = require('./helpers');
 
 function memoryStore() {
@@ -39,17 +40,17 @@ test('a live match is polled, records a timeline, and stops polling after full t
             return clone;
         },
     };
+    // Fixtures are rebuilt on every call so status changes below are seen, as they would
+    // be after a fixture refresh.
     const seasonService = {
         isReady: () => true,
-        matches: () => [match],
-        matchById: id => (id === MATCH_ID ? match : null),
-        matchesInRound: () => [match],
+        fixtures: () => [toFixture(match)],
+        fixtureById: id => (id === MATCH_ID ? toFixture(match) : null),
+        fixturesInRound: () => [toFixture(match)],
     };
+    const sport = createAflSport({ api, fantasy: { get: async () => real.fantasyPlayers } });
     const store = memoryStore();
-    const svc = createMatchService({
-        api, store, seasonService, now: () => t, logger: silentLogger,
-        fantasy: { get: async () => real.fantasyPlayers },
-    });
+    const svc = createMatchService({ sport, store, seasonService, now: () => t, logger: silentLogger });
 
     // Before the bounce: nothing to poll, nothing to show.
     assert.deepEqual(svc.activeMatches(), []);
@@ -68,7 +69,7 @@ test('a live match is polled, records a timeline, and stops polling after full t
     clock.periods[0].periodSeconds = 420;
     t += 30_000;
     await svc.pollActive();
-    const playerId = (await svc.getMatch(MATCH_ID)).players.find(p => p.aflId === targetId).playerID;
+    const playerId = (await svc.getMatch(MATCH_ID)).players.find(p => p.sourceId === targetId).playerID;
     assert.deepEqual(await svc.timelineFor(MATCH_ID, playerId), [
         { playerId, quarter: 1, time: '07:00', stat: 'k', difference: 2, fantasy: 6 },
     ]);
@@ -88,10 +89,7 @@ test('a live match is polled, records a timeline, and stops polling after full t
     assert.deepEqual(svc.activeMatches(), []);
 
     // Everything survives a restart.
-    const restarted = createMatchService({
-        api, store, seasonService, now: () => t, logger: silentLogger,
-        fantasy: { get: async () => real.fantasyPlayers },
-    });
+    const restarted = createMatchService({ sport, store, seasonService, now: () => t, logger: silentLogger });
     const fetches = api.fetches;
     assert.equal((await restarted.getMatch(MATCH_ID)).game.finished, 1);
     assert.equal(api.fetches, fetches, 'finished match is read from the store, not refetched');
